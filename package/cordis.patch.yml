@@ -1,0 +1,13 @@
+# dsh-plugin-whu bundle layer.
+# 用户可以在 profile 自己的 cordis.patch.yml 中覆盖这一行（后应用层获胜）。
+- insert:
+    - id: whu
+      name: dsh-plugin-whu
+      config:
+        pythonCommand: python3
+        toolPrefix: whu_
+        uiPath: /whu
+        uiEnabled: true
+        registerSkill: true
+        skillName: whu-lib
+        defaultTimeoutMs: 120000

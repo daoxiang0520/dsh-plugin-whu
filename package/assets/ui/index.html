@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WHU 校园助手控制台</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(30, 41, 59, 0.86);
+      --panel-2: rgba(51, 65, 85, 0.72);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #fbbf24;
+      font-size: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: radial-gradient(circle at 20% 0%, #1e3a8a55, transparent 45%),
+                  linear-gradient(135deg, #0f172a 0%, #111827 100%);
+      color: var(--text);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      min-height: 100vh;
+    }
+    main { max-width: 1080px; margin: 0 auto; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 15px; color: #cbd5e1; }
+    .status {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--muted); margin-bottom: 12px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 999px; background: var(--red); flex: 0 0 auto; }
+    .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }
+    input, select, textarea {
+      width: 100%; color: var(--text);
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 10px; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    button {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: white; border: 0; border-radius: 9px;
+      padding: 9px 14px; font-size: 13px; cursor: pointer; margin-top: 10px;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.ghost {
+      background: transparent; border: 1px solid var(--border); color: var(--text);
+    }
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; }
+    .quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 560px) { .quick { grid-template-columns: 1fr; } }
+    .quick button { width: 100%; margin-top: 0; }
+    .muted { color: var(--muted); font-size: 12px; }
+    pre {
+      background: #020617cc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; overflow: auto; max-height: 520px; white-space: pre-wrap;
+      word-break: break-word; font-size: 12px; line-height: 1.55;
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+    .qr pre { font-size: 7px; line-height: 1.0; letter-spacing: 0; }
+    .error { color: var(--red); }
+    .ok { color: var(--green); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>🏫 WHU 校园助手控制台</h1>
+  <div class="subtitle">DeepSeek Harness 独立 UI · 数据由随插件分发的武汉大学 MCP Server 提供</div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>登录</h2>
+      <div class="status">
+        <span id="dot" class="dot"></span><span id="statusText">正在检查 MCP 后端...</span>
+      </div>
+      <label>学号</label>
+      <input id="studentId" placeholder="2025302114221">
+      <label>密码</label>
+      <input id="password" type="password" placeholder="CAS 统一身份认证密码">
+      <div class="row">
+        <button id="loginBtn">🔑 密码登录</button>
+      </div>
+      <div class="row">
+        <button id="qrBtn" class="ghost">📱 生成扫码登录二维码</button>
+        <button id="qrPollBtn" class="ghost">✅ 已扫码，完成登录</button>
+      </div>
+      <p class="muted">密码只在本地进程内传给 MCP Server 完成 CAS 登录，不落盘、不进日志。登录态约 4 小时有效。</p>
+    </section>
+
+    <section class="panel">
+      <h2>快捷查询</h2>
+      <div class="quick">
+        <button id="weatherBtn">🌤️ 武大天气</button>
+        <button id="usageBtn">🪑 当前使用座位</button>
+        <button id="reservationsBtn">📋 我的预约记录</button>
+        <button id="scheduleBtn">📅 我的课表</button>
+        <button id="gradesBtn">📈 成绩与 GPA</button>
+        <button id="examBtn">📝 考试安排</button>
+      </div>
+      <label>分馆</label>
+      <select id="library">
+        <option value="总馆">总馆</option>
+        <option value="信息分馆">信息分馆</option>
+        <option value="工学分馆">工学分馆</option>
+        <option value="医学分馆">医学分馆</option>
+      </select>
+      <label>日期</label>
+      <input id="seatDate" type="date">
+      <button id="seatsBtn">🪑 查询座位大盘</button>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top: 18px;">
+    <h2>工具调用（原始 JSON）</h2>
+    <div class="row">
+      <select id="toolName"></select>
+      <textarea id="toolArgs" rows="4" placeholder='{ "date": "2026-08-17", "library": "总馆" }'></textarea>
+    </div>
+    <button id="rawCallBtn">▶ 调用工具</button>
+    <p class="muted">本页面与 Agent 共享同一套工具和登录态；session 参数由插件自动处理，不需要填写。</p>
+  </section>
+
+  <section class="panel" style="margin-top: 18px;">
+    <h2>执行结果</h2>
+    <div style="text-align:center; display:none;" id="qrBox">
+      <img id="qrImage" alt="武大 CAS 登录二维码" style="max-width:280px; width:100%; border-radius:10px; border:1px solid var(--border);">
+      <p class="muted">请使用智慧珞珈 APP 扫码，然后点击“已扫码，完成登录”。</p>
+    </div>
+    <pre id="result">尚未执行任何工具。</pre>
+  </section>
+</main>
+
+<script>
+const WHU_BASE = "__WHU_BASE__"
+const $ = id => document.getElementById(id)
+const resultPre = $('result')
+const dot = $('dot')
+const statusText = $('statusText')
+let busy = false
+
+function today() {
+  const d = new Date()
+  const p = n => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+$('seatDate').value = today()
+
+async function api(path, options = {}) {
+  const res = await fetch(`${WHU_BASE}${path}`, {
+    headers: { 'content-type': 'application/json' },
+    ...options,
+  })
+  const text = await res.text()
+  if (!res.ok) throw new Error(text || `HTTP ${res.status}`)
+  return text
+}
+
+async function post(path, body) {
+  return api(path, { method: 'POST', body: JSON.stringify(body) })
+}
+
+function setBusy(value) {
+  busy = value
+  document.querySelectorAll('button').forEach(btn => { btn.disabled = value })
+}
+
+function showError(error) {
+  $('qrBox').style.display = 'none'
+  resultPre.textContent = `❌ ${error.message || error}`
+  resultPre.classList.add('error')
+}
+
+function showText(text) {
+  resultPre.classList.remove('error')
+  if (typeof text === 'string' && text.startsWith('data:image/')) {
+    $('qrImage').src = text
+    $('qrBox').style.display = 'block'
+    resultPre.textContent = '二维码图片已生成，请使用智慧珞珈 APP 扫码。'
+    return
+  }
+  $('qrBox').style.display = 'none'
+  resultPre.textContent = text
+}
+
+async function call(name, args = {}) {
+  if (busy) return
+  setBusy(true)
+  showText(`⏳ 正在调用 ${name} ...`)
+  try {
+    const text = await post('/api/call', { name, args })
+    showText(text)
+  } catch (error) {
+    showError(error)
+  } finally {
+    setBusy(false)
+  }
+}
+
+async function refreshStatus() {
+  try {
+    const raw = await api('/api/health')
+    const health = JSON.parse(raw)
+    dot.classList.toggle('on', Boolean(health.running))
+    statusText.textContent = health.running
+      ? `MCP 后端运行中 (pid ${health.pid})`
+      : 'MCP 后端未启动，将在第一次工具调用时拉起'
+  } catch (error) {
+    dot.classList.remove('on')
+    statusText.textContent = `无法连接后端：${error.message || error}`
+  }
+}
+
+async function loadTools() {
+  const tools = JSON.parse(await api('/api/tools'))
+  const select = $('toolName')
+  for (const tool of tools) {
+    const option = document.createElement('option')
+    option.value = tool.name
+    option.textContent = `${tool.name} — ${tool.title}`
+    select.appendChild(option)
+  }
+}
+
+$('loginBtn').addEventListener('click', () => {
+  call('whu_login_password', {
+    student_id: $('studentId').value.trim(),
+    password: $('password').value,
+  })
+})
+$('qrBtn').addEventListener('click', () => call('whu_login_qr_image'))
+$('qrPollBtn').addEventListener('click', () => call('whu_login_qr_poll'))
+$('weatherBtn').addEventListener('click', () => call('whu_get_weather'))
+$('usageBtn').addEventListener('click', () => call('whu_get_current_usage'))
+$('reservationsBtn').addEventListener('click', () => call('whu_get_reservations'))
+$('scheduleBtn').addEventListener('click', () => call('whu_query_schedule', { year: '2025', semester: '3' }))
+$('gradesBtn').addEventListener('click', () => call('whu_query_grades', { year: '2025', semester: '2' }))
+$('examBtn').addEventListener('click', () => call('whu_query_exam_schedule', { year: '2025', semester: '1' }))
+$('seatsBtn').addEventListener('click', () => call('whu_get_seats', {
+  date: $('seatDate').value,
+  library: $('library').value,
+}))
+$('rawCallBtn').addEventListener('click', () => {
+  let args = {}
+  const raw = $('toolArgs').value.trim()
+  if (raw) {
+    try { args = JSON.parse(raw) }
+    catch (error) { showError(new Error(`JSON 参数解析失败：${error.message}`)); return }
+  }
+  call($('toolName').value, args)
+})
+
+refreshStatus()
+loadTools()
+setInterval(refreshStatus, 10000)
+</script>
+</body>
+</html>

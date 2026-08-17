@@ -1,0 +1,94 @@
+#whu-floating-card-root {
+  --whu-fc-bg: rgba(15, 23, 42, 0.92);
+  --whu-fc-panel: rgba(30, 41, 59, 0.97);
+  --whu-fc-border: rgba(148, 163, 184, 0.28);
+  --whu-fc-text: #e2e8f0;
+  --whu-fc-muted: #94a3b8;
+  --whu-fc-accent: #38bdf8;
+  --whu-fc-green: #34d399;
+  position: fixed;
+  z-index: 2147483000;
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--whu-fc-text);
+}
+#whu-floating-card-root.whu-fc-bottom-right { right: 22px; bottom: 22px; }
+#whu-floating-card-root.whu-fc-bottom-left { left: 22px; bottom: 22px; }
+#whu-floating-card-root.whu-fc-hidden { display: none; }
+
+#whu-floating-card-root .whu-fc-fab {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid var(--whu-fc-border);
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#whu-floating-card-root .whu-fc-fab:hover { filter: brightness(1.08); }
+
+#whu-floating-card-root .whu-fc-panel {
+  position: absolute;
+  bottom: 60px;
+  right: 0;
+  width: min(360px, calc(100vw - 28px));
+  background: var(--whu-fc-panel);
+  border: 1px solid var(--whu-fc-border);
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(2, 6, 23, 0.55);
+  overflow: hidden;
+}
+#whu-floating-card-root.whu-fc-bottom-left .whu-fc-panel { right: auto; left: 0; }
+#whu-floating-card-root .whu-fc-panel.whu-fc-collapsed { display: none; }
+
+#whu-floating-card-root .whu-fc-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 13px;
+  cursor: move;
+  user-select: none;
+  border-bottom: 1px solid var(--whu-fc-border);
+}
+#whu-floating-card-root .whu-fc-title { font-size: 13px; font-weight: 650; flex: 1; }
+#whu-floating-card-root .whu-fc-dot { width: 8px; height: 8px; border-radius: 50%; background: #f87171; flex: 0 0 auto; }
+#whu-floating-card-root .whu-fc-dot.on { background: var(--whu-fc-green); box-shadow: 0 0 8px var(--whu-fc-green); }
+#whu-floating-card-root .whu-fc-icon-btn {
+  border: 0; background: transparent; color: var(--whu-fc-muted);
+  cursor: pointer; font-size: 14px; padding: 2px 4px; border-radius: 6px;
+}
+#whu-floating-card-root .whu-fc-icon-btn:hover { color: var(--whu-fc-text); background: rgba(148,163,184,0.15); }
+
+#whu-floating-card-root .whu-fc-body { padding: 12px; display: grid; gap: 10px; }
+#whu-floating-card-root label { display: block; font-size: 11px; color: var(--whu-fc-muted); margin: 7px 0 3px; }
+#whu-floating-card-root input,
+#whu-floating-card-root select {
+  width: 100%; box-sizing: border-box; color: var(--whu-fc-text);
+  background: rgba(2, 6, 23, 0.55); border: 1px solid var(--whu-fc-border);
+  border-radius: 8px; padding: 7px 9px; font-size: 12px; outline: none;
+}
+#whu-floating-card-root input:focus,
+#whu-floating-card-root select:focus { border-color: var(--whu-fc-accent); }
+#whu-floating-card-root button.whu-fc-btn {
+  width: 100%; background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: white; border: 0; border-radius: 8px; padding: 8px 10px;
+  font-size: 12px; cursor: pointer;
+}
+#whu-floating-card-root button.whu-fc-btn.ghost {
+  background: transparent; border: 1px solid var(--whu-fc-border); color: var(--whu-fc-text);
+}
+#whu-floating-card-root button.whu-fc-btn:hover { filter: brightness(1.08); }
+#whu-floating-card-root button.whu-fc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+#whu-floating-card-root .whu-fc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#whu-floating-card-root .whu-fc-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#whu-floating-card-root pre.whu-fc-result {
+  margin: 0; max-height: 180px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  background: rgba(2, 6, 23, 0.65); border: 1px solid var(--whu-fc-border);
+  border-radius: 8px; padding: 8px; font-size: 11px; line-height: 1.5; color: var(--whu-fc-text);
+}
+#whu-floating-card-root .whu-fc-muted { color: var(--whu-fc-muted); font-size: 11px; }
+#whu-floating-card-root .whu-fc-link { color: var(--whu-fc-accent); text-decoration: none; font-size: 11px; }

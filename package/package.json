@@ -1,0 +1,35 @@
+{
+  "name": "dsh-plugin-whu",
+  "version": "0.1.0",
+  "description": "WHU 校园服务 DSH 插件：武汉大学 MCP（图书馆/课表/成绩/考试/天气）→ DSH 工具 + Skill + 同页悬浮卡片 + 独立 Web UI，并带 DSH 设置页卡片开关。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "src/**/*.js",
+    "assets/SKILL.md",
+    "assets/ui/**/*",
+    "python/server.py",
+    "python/requirements.txt",
+    "python/lib/*.py",
+    "python/lib/captcha_refs.npz",
+    "README.md",
+    "test/**/*"
+  ],
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
